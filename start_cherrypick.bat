@@ -35,6 +35,22 @@ if errorlevel 1 (
     exit /b 1
 )
 
+rem Si faltan librerias de Python, las instala (solo la primera vez)
+%PY% -c "import fastapi, uvicorn, joblib, sklearn, pandas, numpy, scipy, httpx, pybaseball, dotenv, apscheduler" >nul 2>&1
+if errorlevel 1 (
+    echo.
+    echo  Faltan librerias de Python. Instalandolas, puede tardar unos minutos...
+    echo.
+    %PY% -m pip install -r "%ROOT%\requirements.txt" -r "%ROOT%\backend\requirements.txt"
+    if errorlevel 1 (
+        echo.
+        echo [ERROR] No se pudieron instalar las librerias. Revisa el mensaje de arriba.
+        echo.
+        pause
+        exit /b 1
+    )
+)
+
 rem IP de la PC en la red de la casa (para el celular)
 set "LANIP="
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.InterfaceAlias -notmatch 'vEthernet|Loopback|VirtualBox|VMware' } | Sort-Object InterfaceMetric | Select-Object -First 1).IPAddress"`) do set "LANIP=%%i"
